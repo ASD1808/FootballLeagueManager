@@ -30,7 +30,7 @@ namespace FootballLeagueManager.Repositories
             return team;
         }
 
-        // --- METODE NOI ADAUGATE MAI JOS ---
+        
         public async Task UpdateAsync(Team team)
         {
             _context.Teams.Update(team);

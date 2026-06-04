@@ -1,0 +1,28 @@
+<nav style="background-color: #212529; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; color: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+
+  <h1 style="margin: 0; font-size: 24px; font-family: sans-serif;">🏆 Football League</h1>
+
+  <div style="display: flex; gap: 20px; align-items: center; font-family: sans-serif;">
+
+    <ng-container *ngIf="authService.isAuthenticated()">
+      <a routerLink="/teams" style="color: white; text-decoration: none; font-weight: bold; cursor: pointer;">Echipe</a>
+      <a routerLink="/players" style="color: white; text-decoration: none; font-weight: bold; cursor: pointer;">Jucători</a>
+      <a routerLink="/profile" style="color: white; text-decoration: none; font-weight: bold;">Profil</a>
+
+      <button (click)="onLogout()"
+              style="background: #dc3545; color: white; border: none; padding: 8px 15px; border-radius: 4px; cursor: pointer; font-weight: bold; margin-left: 10px;">
+        Ieși din cont
+      </button>
+    </ng-container>
+
+    <ng-container *ngIf="!authService.isAuthenticated()">
+      <a routerLink="/login" style="color: white; text-decoration: none; font-weight: bold;">Autentificare</a>
+      <a routerLink="/register" style="color: white; text-decoration: none; font-weight: bold;">Creează cont</a>
+    </ng-container>
+
+  </div>
+</nav>
+
+<div style="padding: 20px;">
+  <router-outlet></router-outlet>
+</div>

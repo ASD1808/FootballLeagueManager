@@ -1,5 +1,6 @@
 ﻿using FootballLeagueManager.DTOs;
 using FootballLeagueManager.Services;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace FootballLeagueManager.Controllers
@@ -53,6 +54,7 @@ namespace FootballLeagueManager.Controllers
 
         // DELETE: /api/players/{id}
         [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DeletePlayer(int id)
         {
             var deleted = await _playerService.DeletePlayerAsync(id);

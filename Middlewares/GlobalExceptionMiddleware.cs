@@ -1,7 +1,7 @@
 ﻿using System.Net;
 using System.Text.Json;
 
-namespace FootballLeagueManager.Middlewares
+namespace FootballLeagueManager.Middlewares 
 {
     public class GlobalExceptionMiddleware
     {
@@ -11,8 +11,6 @@ namespace FootballLeagueManager.Middlewares
         public GlobalExceptionMiddleware(RequestDelegate next, ILogger<GlobalExceptionMiddleware> logger)
         {
             _next = next;
-
-            // Aici bifăm cerința de Logging (2p) - Logger-ul built-in din .NET
             _logger = logger;
         }
 
@@ -20,13 +18,13 @@ namespace FootballLeagueManager.Middlewares
         {
             try
             {
-                // Încearcă să ruleze request-ul normal
+                
                 await _next(context);
             }
             catch (Exception ex)
             {
-                // Dacă "crapă" ceva pe parcurs, prindem eroarea aici
-                _logger.LogError(ex, "A apărut o eroare neașteptată în aplicație!");
+                
+                _logger.LogError(ex, "A apărut o eroare neașteptată în aplicație.");
                 await HandleExceptionAsync(context, ex);
             }
         }
@@ -35,17 +33,25 @@ namespace FootballLeagueManager.Middlewares
         {
             context.Response.ContentType = "application/json";
 
-            // Setăm status code 500 (cerut explicit la proiect)
+            
             context.Response.StatusCode = (int)HttpStatusCode.InternalServerError;
+
+            
+            if (exception is KeyNotFoundException)
+            {
+                context.Response.StatusCode = (int)HttpStatusCode.NotFound;
+            }
 
             var response = new
             {
                 StatusCode = context.Response.StatusCode,
-                Message = "A apărut o eroare internă la nivelul serverului. Ne cerem scuze!",
-                Detail = exception.Message // Returnăm detaliul tehnic pentru a te ajuta la debug
+                Message = "A apărut o eroare internă. Te rugăm să încerci mai târziu.",
+                
+                Detailed = exception.Message
             };
 
-            return context.Response.WriteAsync(JsonSerializer.Serialize(response));
+            var jsonResponse = JsonSerializer.Serialize(response);
+            return context.Response.WriteAsync(jsonResponse);
         }
     }
 }

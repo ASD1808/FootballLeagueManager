@@ -59,13 +59,13 @@ namespace FootballLeagueManager.Services
             };
         }
 
-        // --- METODE NOI ADAUGATE MAI JOS ---
+        
         public async Task<bool> UpdateTeamAsync(int id, UpdateTeamDto updateDto)
         {
             var team = await _teamRepository.GetByIdAsync(id);
-            if (team == null) return false; // Nu am găsit echipa
+            if (team == null) return false; 
 
-            // Modificăm datele entității
+            
             team.Name = updateDto.Name;
             team.City = updateDto.City;
             team.FoundedYear = updateDto.FoundedYear;

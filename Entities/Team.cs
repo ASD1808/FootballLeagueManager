@@ -16,7 +16,7 @@ namespace FootballLeagueManager.Entities
 
         public int FoundedYear { get; set; }
 
-        // Navigation property: O echipă are mai mulți jucători (Relație 1-la-Mulți)
+        
         public ICollection<Player> Players { get; set; } = new List<Player>();
     }
 }

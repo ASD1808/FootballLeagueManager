@@ -12,12 +12,12 @@ namespace FootballLeagueManager.Entities
 
         public DateTime MatchDate { get; set; }
 
-        // Legătura către echipa gazdă
+        
         public int HomeTeamId { get; set; }
         [ForeignKey("HomeTeamId")]
         public Team HomeTeam { get; set; } = null!;
 
-        // Legătura către echipa oaspete
+        
         public int AwayTeamId { get; set; }
         [ForeignKey("AwayTeamId")]
         public Team AwayTeam { get; set; } = null!;
@@ -25,7 +25,7 @@ namespace FootballLeagueManager.Entities
         public int HomeScore { get; set; }
         public int AwayScore { get; set; }
 
-        // Legătura pentru relația Many-to-Many (care jucători au jucat în acest meci)
+        
         public ICollection<PlayerMatch> PlayerMatches { get; set; } = new List<PlayerMatch>();
     }
 }

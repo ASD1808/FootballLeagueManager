@@ -10,12 +10,14 @@ namespace FootballLeagueManager.Services
     public class AuthService : IAuthService
     {
         private readonly UserManager<IdentityUser> _userManager;
+        
+        private readonly RoleManager<IdentityRole> _roleManager;
         private readonly IConfiguration _configuration;
 
-        // Injectăm UserManager (gestionarul de utilizatori din .NET) și IConfiguration (ca să citim cheia secretă)
-        public AuthService(UserManager<IdentityUser> userManager, IConfiguration configuration)
+        public AuthService(UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager, IConfiguration configuration)
         {
             _userManager = userManager;
+            _roleManager = roleManager;
             _configuration = configuration;
         }
 
@@ -33,7 +35,6 @@ namespace FootballLeagueManager.Services
                 Email = registerDto.Email
             };
 
-            // Creează utilizatorul și criptează automat parola în baza de date
             var result = await _userManager.CreateAsync(user, registerDto.Password);
 
             if (!result.Succeeded)
@@ -41,6 +42,22 @@ namespace FootballLeagueManager.Services
                 var errors = string.Join(", ", result.Errors.Select(e => e.Description));
                 return new AuthResponseDto { IsSuccess = false, Message = $"Eroare la crearea contului: {errors}" };
             }
+
+            
+            
+            if (!await _roleManager.RoleExistsAsync("User"))
+            {
+                await _roleManager.CreateAsync(new IdentityRole("User"));
+            }
+
+            
+            if (!await _roleManager.RoleExistsAsync("Admin"))
+            {
+                await _roleManager.CreateAsync(new IdentityRole("Admin"));
+            }
+
+            
+            await _userManager.AddToRoleAsync(user, "User");
 
             return new AuthResponseDto { IsSuccess = true, Message = "Contul a fost creat cu succes!" };
         }
@@ -53,15 +70,17 @@ namespace FootballLeagueManager.Services
                 return new AuthResponseDto { IsSuccess = false, Message = "Email sau parolă incorectă." };
             }
 
-            // Verifică dacă parola trimisă se potrivește cu cea criptată din baza de date
             var passwordValid = await _userManager.CheckPasswordAsync(user, loginDto.Password);
             if (!passwordValid)
             {
                 return new AuthResponseDto { IsSuccess = false, Message = "Email sau parolă incorectă." };
             }
 
-            // Dacă totul e ok, generăm token-ul JWT (brățara de acces)
-            var token = GenerateJwtToken(user);
+            
+            var userRoles = await _userManager.GetRolesAsync(user);
+
+            
+            var token = GenerateJwtToken(user, userRoles);
 
             return new AuthResponseDto
             {
@@ -71,23 +90,28 @@ namespace FootballLeagueManager.Services
             };
         }
 
-        // Funcția privată care asamblează token-ul JWT
-        private string GenerateJwtToken(IdentityUser user)
+        
+        private string GenerateJwtToken(IdentityUser user, IList<string> roles)
         {
             var jwtSettings = _configuration.GetSection("Jwt");
             var key = Encoding.ASCII.GetBytes(jwtSettings["Secret"]!);
 
-            // Informațiile atașate în interiorul token-ului (Claims)
             var claims = new List<Claim>
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id),
                 new Claim(ClaimTypes.Email, user.Email!)
             };
 
+            
+            foreach (var role in roles)
+            {
+                claims.Add(new Claim(ClaimTypes.Role, role));
+            }
+
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddDays(7), // Token-ul expiră după 7 zile
+                Expires = DateTime.UtcNow.AddDays(7),
                 Issuer = jwtSettings["Issuer"],
                 Audience = jwtSettings["Audience"],
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(key), SecurityAlgorithms.HmacSha256Signature)

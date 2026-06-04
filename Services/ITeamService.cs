@@ -7,7 +7,7 @@ namespace FootballLeagueManager.Services
         Task<IEnumerable<TeamDto>> GetAllTeamsAsync();
         Task<TeamDto?> GetTeamByIdAsync(int id);
         Task<TeamDto> CreateTeamAsync(CreateTeamDto createDto);
-        Task<bool> UpdateTeamAsync(int id, UpdateTeamDto updateDto); // NOU
-        Task<bool> DeleteTeamAsync(int id);                          // NOU
+        Task<bool> UpdateTeamAsync(int id, UpdateTeamDto updateDto); 
+        Task<bool> DeleteTeamAsync(int id);                          
     }
 }

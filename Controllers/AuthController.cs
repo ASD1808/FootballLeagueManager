@@ -23,7 +23,7 @@ namespace FootballLeagueManager.Controllers
             if (!result.IsSuccess)
                 return BadRequest(new { message = result.Message });
 
-            return Ok(new { message = result.Message }); // Status 200 OK
+            return Ok(new { message = result.Message }); 
         }
 
         [HttpPost("login")]
@@ -32,9 +32,9 @@ namespace FootballLeagueManager.Controllers
             var result = await _authService.LoginAsync(loginDto);
 
             if (!result.IsSuccess)
-                return Unauthorized(new { message = result.Message }); // Status 401 (neautorizat)
+                return Unauthorized(new { message = result.Message }); 
 
-            return Ok(result); // Returnează token-ul JWT!
+            return Ok(result); 
         }
     }
 }

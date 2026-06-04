@@ -1,0 +1,92 @@
+<div style="padding: 20px; font-family: sans-serif; max-width: 800px; margin: 40px auto; border: 1px solid #ccc; border-radius: 8px;">
+  <h2 style="text-align: center;">Echipele din Liga Mea de Fotbal 🏆</h2>
+
+  <div *ngIf="errorMessage" style="color: white; background: #dc3545; padding: 10px; text-align: center; margin-bottom: 15px; border-radius: 4px;">
+    {{ errorMessage }}
+  </div>
+
+  <form #teamForm="ngForm" style="margin-bottom: 25px; padding: 15px; background: #f1f3f5; border-radius: 8px;">
+    <div style="display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start;">
+
+      <div style="flex: 1; min-width: 150px; display: flex; flex-direction: column;">
+        <input type="text" [(ngModel)]="newTeamName" name="name" required minlength="3" #nameCtrl="ngModel"
+               placeholder="Nume (ex: U Craiova)"
+               style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;"
+               [ngStyle]="{'border-color': nameCtrl.invalid && nameCtrl.touched ? '#dc3545' : '#ccc'}">
+
+        <small *ngIf="nameCtrl.invalid && nameCtrl.touched" style="color: #dc3545; margin-top: 5px; font-weight: bold;">
+          <span *ngIf="nameCtrl.errors?.['required']">Numele este obligatoriu!</span>
+          <span *ngIf="nameCtrl.errors?.['minlength']">Trebuie să aibă minim 3 caractere!</span>
+        </small>
+      </div>
+
+      <div style="flex: 1; min-width: 150px; display: flex; flex-direction: column;">
+        <input type="text" [(ngModel)]="newTeamCity" name="city" required #cityCtrl="ngModel"
+               placeholder="Oraș (ex: Craiova)"
+               style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;"
+               [ngStyle]="{'border-color': cityCtrl.invalid && cityCtrl.touched ? '#dc3545' : '#ccc'}">
+
+        <small *ngIf="cityCtrl.invalid && cityCtrl.touched" style="color: #dc3545; margin-top: 5px; font-weight: bold;">
+          Orașul este obligatoriu!
+        </small>
+      </div>
+
+      <div style="width: 120px; display: flex; flex-direction: column;">
+        <input type="number" [(ngModel)]="newTeamYear" name="year" required min="1850" max="2026" #yearCtrl="ngModel"
+               placeholder="An (ex: 1948)"
+               style="padding: 10px; border: 1px solid #ccc; border-radius: 4px;"
+               [ngStyle]="{'border-color': yearCtrl.invalid && yearCtrl.touched ? '#dc3545' : '#ccc'}">
+
+        <small *ngIf="yearCtrl.invalid && yearCtrl.touched" style="color: #dc3545; margin-top: 5px; font-weight: bold;">
+          An invalid!
+        </small>
+      </div>
+
+      <div style="display: flex; gap: 5px; align-items: flex-start;">
+        <button (click)="saveTeam()" [disabled]="teamForm.invalid"
+                style="padding: 10px 15px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;"
+                [ngStyle]="{'opacity': teamForm.invalid ? '0.5' : '1'}">
+          {{ editingTeamId !== null ? '💾 Salvează' : '+ Adaugă' }}
+        </button>
+
+        <button *ngIf="editingTeamId !== null" (click)="resetForm(teamForm)"
+                style="padding: 10px 15px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+          Anulează
+        </button>
+      </div>
+    </div>
+  </form>
+
+  <div *ngIf="teams.length > 0; else noTeams">
+    <ul style="list-style-type: none; padding: 0;">
+      <li *ngFor="let team of teams" style="background: #f8f9fa; margin: 10px 0; padding: 15px; border-radius: 5px; border-left: 5px solid #007bff; display: flex; justify-content: space-between; align-items: center;">
+
+        <div>
+          <strong style="font-size: 18px;">{{ team.name }}</strong>
+          <span style="color: #6c757d; font-size: 14px; margin-left: 10px;">
+            📍 {{ team.city }} | 📅 Înființată în {{ team.foundedYear }}
+          </span>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button (click)="editTeam(team)"
+                  style="background: #ffc107; color: black; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            ✏️ Editează
+          </button>
+
+          <button (click)="deleteTeam(team.id)"
+                  style="background: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            🗑️ Șterge
+          </button>
+        </div>
+
+      </li>
+    </ul>
+  </div>
+
+  <ng-template #noTeams>
+    <p style="text-align: center; color: gray;">
+      Nu există nicio echipă salvată momentan sau datele se încarcă...
+    </p>
+  </ng-template>
+</div>

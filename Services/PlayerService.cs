@@ -49,7 +49,7 @@ namespace FootballLeagueManager.Services
                 Name = createDto.Name,
                 Position = createDto.Position,
                 JerseyNumber = createDto.JerseyNumber,
-                TeamId = createDto.TeamId // Salvăm legătura cu echipa
+                TeamId = createDto.TeamId 
             };
 
             var savedPlayer = await _playerRepository.AddAsync(newPlayer);

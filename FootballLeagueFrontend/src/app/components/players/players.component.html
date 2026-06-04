@@ -1,0 +1,64 @@
+<div style="padding: 20px; font-family: sans-serif; max-width: 900px; margin: 40px auto; border: 1px solid #ccc; border-radius: 8px;">
+  <h2 style="text-align: center;">Lotul de Jucători ⚽</h2>
+
+  <div *ngIf="errorMessage" style="color: white; background: #dc3545; padding: 10px; text-align: center; margin-bottom: 15px; border-radius: 4px;">
+    {{ errorMessage }}
+  </div>
+
+  <div style="margin-bottom: 25px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; padding: 15px; background: #f1f3f5; border-radius: 8px; align-items: center;">
+
+    <input type="text" [(ngModel)]="newPlayerName" placeholder="Nume jucător"
+           style="padding: 10px; flex: 1; min-width: 150px; border: 1px solid #ccc; border-radius: 4px;">
+
+    <input type="text" [(ngModel)]="newPlayerPosition" placeholder="Poziție (ex: Atacant)"
+           style="padding: 10px; flex: 1; min-width: 150px; border: 1px solid #ccc; border-radius: 4px;">
+
+    <input type="number" [(ngModel)]="newPlayerShirtNumber" placeholder="Număr tricou"
+           style="padding: 10px; width: 120px; border: 1px solid #ccc; border-radius: 4px;">
+
+    <select [(ngModel)]="newPlayerTeamId" style="padding: 10px; border: 1px solid #ccc; border-radius: 4px; min-width: 150px;">
+      <option [ngValue]="null" disabled selected>Alege echipa...</option>
+      <option *ngFor="let team of teams" [ngValue]="team.id">
+        {{ team.name }}
+      </option>
+    </select>
+
+    <button (click)="savePlayer()" style="padding: 10px 15px; background: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+      {{ editingPlayerId !== null ? '💾 Salvează' : '+ Adaugă' }}
+    </button>
+
+    <button *ngIf="editingPlayerId !== null" (click)="resetForm()" style="padding: 10px 15px; background: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: bold;">
+      Anulează
+    </button>
+  </div>
+
+  <div *ngIf="players.length > 0; else noPlayers">
+    <ul style="list-style-type: none; padding: 0;">
+      <li *ngFor="let player of players" style="background: #f8f9fa; margin: 10px 0; padding: 15px; border-radius: 5px; border-left: 5px solid #28a745; display: flex; justify-content: space-between; align-items: center;">
+
+        <div>
+          <strong style="font-size: 18px;">{{ player.name }} (#{{ player.shirtNumber }})</strong>
+          <span style="color: #6c757d; font-size: 14px; margin-left: 10px;">
+            🏃‍♂️ {{ player.position }} | 🛡️ Joacă la: <b>{{ getTeamName(player.teamId) }}</b>
+          </span>
+        </div>
+
+        <div style="display: flex; gap: 8px;">
+          <button (click)="editPlayer(player)" style="background: #ffc107; color: black; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            ✏️ Editează
+          </button>
+          <button (click)="deletePlayer(player.id)" style="background: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            🗑️ Șterge
+          </button>
+        </div>
+
+      </li>
+    </ul>
+  </div>
+
+  <ng-template #noPlayers>
+    <p style="text-align: center; color: gray;">
+      Nu există jucători salvați momentan...
+    </p>
+  </ng-template>
+</div>

@@ -9,41 +9,33 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi.Models;
 
-
 namespace FootballLeagueManager
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
-            // 1. Configurăm conexiunea la SQL Server
+            // Conexiunea la SQL Server
             builder.Services.AddDbContext<AppDbContext>(options =>
                 options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-            // Înregistrăm Repozitoriul și Serviciul în containerul de Dependency Injection
             builder.Services.AddScoped<ITeamRepository, TeamRepository>();
             builder.Services.AddScoped<ITeamService, TeamService>();
 
-            // Înregistrăm Repozitoriul și Serviciul pentru Echipă (deja existente)
-            builder.Services.AddScoped<ITeamRepository, TeamRepository>();
-            builder.Services.AddScoped<ITeamService, TeamService>();
-
-            // Înregistrăm Repozitoriul și Serviciul pentru Jucător (NOU)
             builder.Services.AddScoped<IPlayerRepository, PlayerRepository>();
             builder.Services.AddScoped<IPlayerService, PlayerService>();
 
-            // Înregistrăm serviciul de autentificare
             builder.Services.AddScoped<IAuthService, AuthService>();
 
-            // 2. Configurăm Identity pentru roluri și utilizatori
+            // Identity pentru roluri și utilizatori
             builder.Services.AddIdentity<IdentityUser, IdentityRole>()
+                .AddRoles<IdentityRole>()
                 .AddEntityFrameworkStores<AppDbContext>()
                 .AddDefaultTokenProviders();
 
-
-            // Configurăm Autentificarea cu JWT
+            // Autentificarea cu JWT
             var jwtSettings = builder.Configuration.GetSection("Jwt");
             var secretKey = jwtSettings["Secret"]!;
 
@@ -54,7 +46,7 @@ namespace FootballLeagueManager
             })
             .AddJwtBearer(options =>
             {
-                options.RequireHttpsMetadata = false; // Punem false doar pentru development local
+                options.RequireHttpsMetadata = false;
                 options.SaveToken = true;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
@@ -64,21 +56,26 @@ namespace FootballLeagueManager
                     ValidIssuer = jwtSettings["Issuer"],
                     ValidateAudience = true,
                     ValidAudience = jwtSettings["Audience"],
-                    ValidateLifetime = true, // Verifică dacă token-ul nu a expirat
+                    ValidateLifetime = true,
                     ClockSkew = TimeSpan.Zero
                 };
             });
 
-
-            // Add services to the container.
-
             builder.Services.AddControllers();
-            // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
             builder.Services.AddEndpointsApiExplorer();
+
+            builder.Services.AddCors(options =>
+            {
+                options.AddPolicy("AllowAngular", policy =>
+                {
+                    policy.WithOrigins("http://localhost:4200")
+                          .AllowAnyHeader()
+                          .AllowAnyMethod();
+                });
+            });
 
             builder.Services.AddSwaggerGen(options =>
             {
-                // Adaugă butonul de "Authorize" în interfața Swagger
                 options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
                 {
                     Description = "Introdu token-ul JWT obținut de la Login în formatul: Bearer {token}",
@@ -89,24 +86,26 @@ namespace FootballLeagueManager
                 });
 
                 options.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference
                 {
-                    Type = ReferenceType.SecurityScheme,
-                    Id = "Bearer"
-                }
-            },
-            Array.Empty<string>()
-        }
-    });
+                    {
+                        new OpenApiSecurityScheme
+                        {
+                            Reference = new OpenApiReference
+                            {
+                                Type = ReferenceType.SecurityScheme,
+                                Id = "Bearer"
+                            }
+                        },
+                        Array.Empty<string>()
+                    }
+                });
             });
 
             var app = builder.Build();
 
-            // Configure the HTTP request pipeline.
+            // Middleware global pentru excepții
+            app.UseMiddleware<GlobalExceptionMiddleware>();
+
             if (app.Environment.IsDevelopment())
             {
                 app.UseSwagger();
@@ -114,15 +113,32 @@ namespace FootballLeagueManager
             }
 
             app.UseHttpsRedirection();
-
-            app.UseMiddleware<GlobalExceptionMiddleware>();
-
+            app.UseCors("AllowAngular");
             app.UseAuthentication();
-
             app.UseAuthorization();
-
-
             app.MapControllers();
+
+            //CREARE AUTOMATĂ CONT ADMIN
+            using (var scope = app.Services.CreateScope())
+            {
+                var services = scope.ServiceProvider;
+                var userManager = services.GetRequiredService<UserManager<IdentityUser>>();
+                var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+
+                if (!await roleManager.RoleExistsAsync("Admin")) await roleManager.CreateAsync(new IdentityRole("Admin"));
+                if (!await roleManager.RoleExistsAsync("User")) await roleManager.CreateAsync(new IdentityRole("User"));
+
+                string adminEmail = "admin@liga.com";
+                string adminPassword = "Admin123!";
+
+                var adminUser = await userManager.FindByEmailAsync(adminEmail);
+                if (adminUser == null)
+                {
+                    var newAdmin = new IdentityUser { UserName = adminEmail, Email = adminEmail, EmailConfirmed = true };
+                    var result = await userManager.CreateAsync(newAdmin, adminPassword);
+                    if (result.Succeeded) await userManager.AddToRoleAsync(newAdmin, "Admin");
+                }
+            }
 
             app.Run();
         }
