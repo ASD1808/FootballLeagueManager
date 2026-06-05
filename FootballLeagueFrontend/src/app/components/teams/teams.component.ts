@@ -30,6 +30,7 @@ export class TeamsComponent implements OnInit {
     private cdr: ChangeDetectorRef
   ) { }
 
+
   ngOnInit() {
     this.loadTeams();
   }

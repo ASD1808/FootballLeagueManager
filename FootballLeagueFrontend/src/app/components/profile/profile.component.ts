@@ -3,6 +3,8 @@ import { AuthService } from '../../services/auth.service';
 import { TeamService } from '../../services/team.service';
 import { CommonModule } from '@angular/common';
 
+
+
 @Component({
   selector: 'app-profile',
   standalone: true,
