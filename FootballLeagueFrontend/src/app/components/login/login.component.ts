@@ -26,6 +26,8 @@ export class LoginComponent {
         this.authService.saveToken(response.token);
         alert('Logare reușită! Token-ul a fost salvat.');
 
+        localStorage.setItem('email', this.loginData.email);
+
         
         this.router.navigate(['/teams']);
       },

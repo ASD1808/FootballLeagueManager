@@ -62,19 +62,24 @@
       <li *ngFor="let team of teams" style="background: #f8f9fa; margin: 10px 0; padding: 15px; border-radius: 5px; border-left: 5px solid #007bff; display: flex; justify-content: space-between; align-items: center;">
 
         <div>
-          <strong style="font-size: 18px;">{{ team.name }}</strong>
+          <strong style="font-size: 18px;">{{ team.name || team.Name }}</strong>
           <span style="color: #6c757d; font-size: 14px; margin-left: 10px;">
-            📍 {{ team.city }} | 📅 Înființată în {{ team.foundedYear }}
+            📍 {{ team.city || team.City }} | 📅 Înființată în {{ team.foundedYear || team.FoundedYear }}
           </span>
         </div>
 
         <div style="display: flex; gap: 8px;">
+          <button (click)="veziJucatori(team)"
+                  style="background: #17a2b8; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
+            👀 Vezi Jucători
+          </button>
+
           <button (click)="editTeam(team)"
                   style="background: #ffc107; color: black; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
             ✏️ Editează
           </button>
 
-          <button (click)="deleteTeam(team.id)"
+          <button (click)="deleteTeam(team.id || team.Id)"
                   style="background: #dc3545; color: white; border: none; padding: 8px 12px; border-radius: 4px; cursor: pointer; font-weight: bold;">
             🗑️ Șterge
           </button>
@@ -89,4 +94,25 @@
       Nu există nicio echipă salvată momentan sau datele se încarcă...
     </p>
   </ng-template>
+
+
+  <div *ngIf="selectedTeamName" style="margin-top: 30px; padding: 20px; border: 2px solid #17a2b8; border-radius: 8px; background-color: #f0f8ff;">
+    <h3 style="margin-top: 0; color: #0c5460;">⚽ Jucătorii echipei: {{ selectedTeamName }}</h3>
+
+    <ul *ngIf="teamPlayers.length > 0" style="list-style-type: none; padding: 0;">
+      <li *ngFor="let player of teamPlayers" style="background: white; border: 1px solid #ddd; margin: 8px 0; padding: 10px; border-radius: 5px;">
+        <b>{{ player.name || player.Name }}</b>
+        <span style="color: gray; margin-left: 10px;">(Poziție: {{ player.position || player.Position || 'Nespecificată' }})</span>
+      </li>
+    </ul>
+
+    <p *ngIf="teamPlayers.length === 0" style="color: #856404; background-color: #fff3cd; padding: 10px; border-radius: 4px;">
+      Această echipă nu are niciun jucător înregistrat momentan.
+    </p>
+
+    <button (click)="inchideJucatori()" style="margin-top: 15px; padding: 8px 15px; background-color: #6c757d; color: white; border: none; border-radius: 4px; cursor: pointer;">
+      Închide
+    </button>
+  </div>
+
 </div>

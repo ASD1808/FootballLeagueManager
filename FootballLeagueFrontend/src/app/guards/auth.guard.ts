@@ -6,13 +6,13 @@ export const authGuard: CanActivateFn = (route, state) => {
   const authService = inject(AuthService);
   const router = inject(Router);
 
-  console.log('👮‍♂️ PAZNICUL A FOST TREZIT! Verifică accesul pentru:', state.url);
+  console.log('Verifing access', state.url);
 
   if (authService.isAuthenticated()) {
-    console.log('✅ Paznicul zice: Ai voie să treci!');
+    console.log('Pass');
     return true;
   } else {
-    console.log('❌ Paznicul zice: STAI! Nu ai token. Te trimit la Login!');
+    console.log('Acces Denied');
     router.navigate(['/login']);
     return false;
   }

@@ -27,8 +27,7 @@ export class AuthService {
   }
 
   getUserEmail(): string | null {
-    
-    return localStorage.getItem('user_email');
+    return localStorage.getItem('email');
   }
  
   isAuthenticated(): boolean {
